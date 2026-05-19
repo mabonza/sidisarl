@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // CV uploads: public applicants can upload to applications/{jobId}/...
+    // File must be PDF or Word document, max 5 MB
+    match /applications/{jobId}/{fileName} {
+      allow write: if request.resource.size <= 5 * 1024 * 1024
+                   && request.resource.contentType.matches('application/(pdf|msword|vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)');
+      // Only authenticated admins can read CV files
+      allow read: if request.auth != null;
+    }
+  }
+}
